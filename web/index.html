@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RoomThread · 挪一挪</title><style>/* CSS */</style></head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg width="39" height="39" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#c6e79d"/><path d="M10 29V10h20v10H20v10h10" stroke="#174f3f" fill="none" stroke-width="3.8"/><circle cx="10" cy="30" r="3" fill="#174f3f"/></svg>RoomThread <small>挪一挪</small></div>
+  <nav><button id="help">说明</button><button id="import">导入<span>户型</span></button><button id="export">保存<span>方案</span></button><button id="print">打印</button></nav>
+  <input type="file" id="file" accept=".json" hidden>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <div><h1>沙发怎么搬过去？</h1><p>在平面图上试走路线，比较需要挪开的家具。</p></div>
+    <div id="presets"></div>
+  </section>
+  <div class="workspace">
+    <section class="stage">
+      <div class="stageBar"><h2 id="scene"></h2><div class="legend"><i></i>搬运路线 <i></i>先挪开</div>
+        <button id="editMap">编辑户型</button></div>
+      <div class="board"><canvas id="floor" aria-label="沙发搬运示意图，可拖动家具和起终点，也可使用右侧坐标输入框。"></canvas></div>
+      <div class="transport">
+        <button id="play" aria-label="播放路线">▶</button><button id="restart" title="返回起点" aria-label="返回起点">↺</button>
+        <input type="range" min="0" max="1000" value="0" id="scrub" aria-label="搬运进度">
+        <span id="progress">0%</span><button id="speed">1×</button>
+      </div>
+    </section>
+    <aside>
+      <div class="tabs"><button id="results" class="current">搬运方案</button><button id="settings">尺寸与布置</button></div>
+      <div class="side" id="plans"><p>正在计算…</p></div>
+      <div class="side" id="editor" hidden>
+        <div class="sectionTitle"><h3>尺寸设置</h3><small>单位 cm</small></div>
+        <div class="fields">
+          <label>沙发长<input id="length" type="number" min="40" max="400"></label>
+          <label>沙发深<input id="depth" type="number" min="20" max="200"></label>
+          <label>单侧余量<input id="pad" type="number" min="0" max="30"></label>
+          <label>房间宽<input id="width" type="number" min="300" max="1000"></label>
+          <label>房间深<input id="height" type="number" min="280" max="800"></label>
+          <label>搜索步长<select id="grid"><option value="10">10 cm</option><option value="5">5 cm</option></select></label>
+        </div>
+        <div class="sectionTitle"><h3>家具与起终点</h3><button class="link" id="add">＋ 添加</button></div>
+        <select id="picked" aria-label="选中物件"></select>
+        <div id="controls" class="fields"></div>
+        <div class="sectionTitle"><small>位置从左上角量起</small><button class="link" id="delete">移除物件</button></div>
+        <p id="error" role="alert"></p>
+        <button class="primary" id="run">重新规划路线 →</button>
+      </div>
+    </aside>
+  </div>
+  <div class="summary"><span id="dimensions"></span><span id="stats"></span></div>
+  <section id="steps"></section>
+  <footer>只模拟同一平面内的矩形搬运。请实测净空、门框和现场障碍，并预留人员空间。<span>RoomThread 0.1 · 离线版</span></footer>
+</main>
+<dialog id="guide">
+  <h2>使用说明</h2>
+  <p>选择示例后点击“尺寸与布置”。在图上拖动家具、隔断和沙发起终点，或输入厘米坐标。起终点坐标代表沙发中心，家具坐标代表左上角。角度以水平方向为 0°，每次旋转 10°。房间缩小时可能需要先调整物件位置。</p>
+  <p>费力值由你设定。0 代表固定，1 至 9 代表挪开一件物品的相对代价。最多支持 16 件物品，其中 6 件可挪。系统优先选择总费力值较小的组合，同分时优先少动几件。假定选中的物品在搬运前已被移出房间。</p>
+  <p>点击方案切换走法，用滑块逐步检查位置。保存的 JSON 可在本页重新导入，路线将根据户型重算。修改示例后请先保存。所有处理都在本地进行。</p>
+  <p>只检查矩形包络和单侧余量，不含人员、楼层高度、门扇、倾斜、拆卸或搬走其他家具的过程。旋转通过保守的区间检查，最优范围限于当前离散搜索图。未找到路线时可以把步长减到 5 cm 再试。</p>
+  <button class="primary" id="close">知道了</button>
+</dialog>
+<script id="engine">/* ENGINE */</script><script>/* APP */</script>
+</body></html>
